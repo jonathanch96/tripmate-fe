@@ -63,6 +63,21 @@ describe("entryDetail", () => {
     expect(entryDetail(entry, php, categoryName, false, "")).toBe("Food & Drink · Your share")
   })
 
+  it("names who paid when the member owes their share", () => {
+    const entry = expenseEntry({ paid: "0", share: "40", delta: "-40", payerUserIds: ["u2"] })
+    expect(entryDetail(entry, php, categoryName, false, "", names)).toBe("Food & Drink · Your share, paid by Ben")
+  })
+
+  it("names every other payer when the member only covered part of their share", () => {
+    const entry = expenseEntry({ paid: "10", share: "40", delta: "-30", payerUserIds: ["u2", "u1"] })
+    expect(entryDetail(entry, php, categoryName, false, "", names)).toBe("Food & Drink · Paid PHP 10.00 · share PHP 40.00, paid by Ben, Ana")
+  })
+
+  it("leaves the payer out when the member came out ahead", () => {
+    const entry = expenseEntry({ paid: "120", share: "40", delta: "80", payerUserIds: ["u2"] })
+    expect(entryDetail(entry, php, categoryName, false, "", names)).toBe("Food & Drink · Paid PHP 120.00 · share PHP 40.00")
+  })
+
   it("describes the counterparty's share when filtering and delta is positive", () => {
     const entry = expenseEntry({ delta: "40" })
     expect(entryDetail(entry, php, categoryName, true, "Ben")).toBe("Food & Drink · Ben's share of this expense")

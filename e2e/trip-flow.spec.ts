@@ -14,6 +14,8 @@ async function register(context: BrowserContext, email: string, name: string) {
 }
 
 async function signIn(page: Page, email: string) {
+  // /login bounces a signed-in user to /trips, so start from a signed-out context.
+  await page.context().clearCookies();
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);

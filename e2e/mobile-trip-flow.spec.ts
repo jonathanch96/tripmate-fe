@@ -12,6 +12,8 @@ test("mobile navigation and expense flow work at 390px", async ({ page }) => {
   await page.getByLabel("Password").fill(password)
   await page.getByRole("button", { name: "Create account" }).click()
 
+  // Registering already signs in, and /login now bounces signed-in users to /trips.
+  await page.context().clearCookies()
   await page.goto("/login")
   await page.getByLabel("Email").fill(email)
   await page.getByLabel("Password").fill(password)

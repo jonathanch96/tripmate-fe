@@ -42,7 +42,13 @@ export function entryTitle(entry: LedgerEntry, names: Map<string, string>) {
   return safeDecimal(entry.delta).isNegative() ? `Settlement from ${counterparty}` : `Settlement to ${counterparty}`
 }
 
-export function entryDetail(entry: LedgerEntry, format: MoneyFormat, categoryName: (id?: string | null) => string, filtering: boolean, counterpartyName: string) {
+// Who fronted the money the member now owes. Rows where the member came out ahead don't need it.
+export function payerNames(entry: LedgerEntry, names: Map<string, string>) {
+  if (!safeDecimal(entry.delta).isNegative()) return ""
+  return (entry.payerUserIds ?? []).map((id) => names.get(id) ?? "a former member").join(", ")
+}
+
+export function entryDetail(entry: LedgerEntry, format: MoneyFormat, categoryName: (id?: string | null) => string, filtering: boolean, counterpartyName: string, names: Map<string, string> = new Map()) {
   if (entry.kind === "settlement") return safeDecimal(entry.delta).isNegative() ? "You received" : "You paid"
   if (filtering) {
     return `${categoryName(entry.categoryId)} · ${safeDecimal(entry.delta).isPositive() ? `${counterpartyName}'s share of this expense` : `Your share, paid by ${counterpartyName}`}`
@@ -52,7 +58,8 @@ export function entryDetail(entry: LedgerEntry, format: MoneyFormat, categoryNam
   const summary = paid.greaterThan("0.005") && share.greaterThan("0.005")
     ? `Paid ${format(paid)} · share ${format(share)}`
     : paid.greaterThan("0.005") ? "Paid this expense" : "Your share"
-  return `${categoryName(entry.categoryId)} · ${summary}`
+  const payers = payerNames(entry, names)
+  return `${categoryName(entry.categoryId)} · ${summary}${payers ? `, paid by ${payers}` : ""}`
 }
 
 export function matchesSign(entry: LedgerEntry, sign: SignFilter): boolean {
@@ -136,7 +143,7 @@ export function LedgerPage() {
                 <div className="flex items-start gap-3 px-4 py-4 md:hidden">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-extrabold">{entryTitle(entry, names)}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{entryDetail(entry, display.primary, categoryName, !!againstId, counterpartyName)}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{entryDetail(entry, display.primary, categoryName, !!againstId, counterpartyName, names)}</p>
                     <p className="mt-2 text-[11px] text-muted-foreground">{entry.date} · Balance {display.primary(entry.runningBalance)}</p>
                   </div>
                   <div className="shrink-0 text-right">
@@ -150,7 +157,7 @@ export function LedgerPage() {
                   <span className="text-[13px] text-muted-foreground">{entry.date}</span>
                   <div>
                     <p className="text-sm font-semibold">{entryTitle(entry, names)}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{entryDetail(entry, display.primary, categoryName, !!againstId, counterpartyName)}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{entryDetail(entry, display.primary, categoryName, !!againstId, counterpartyName, names)}</p>
                   </div>
                   <div className="text-right">
                     <span className={cn("text-sm font-bold tabular-nums", delta.isNegative() ? "text-destructive" : "text-success")}>

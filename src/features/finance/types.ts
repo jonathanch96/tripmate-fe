@@ -22,6 +22,8 @@ export type LedgerEntry = {
   paid?: string | null
   share?: string | null
   counterpartyUserId?: string | null
+  // The expense's other payers (never the member), only present for expense rows when not filtered.
+  payerUserIds?: string[] | null
   delta: string
   runningBalance: string
 }
