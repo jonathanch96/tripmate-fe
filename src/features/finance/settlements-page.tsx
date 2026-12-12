@@ -25,6 +25,12 @@ import { qk } from "@/lib/query-keys"
 
 type Draft = { fromUserId: string; toUserId: string; amount: string; currency: string; method: "cash" | "bank_transfer"; note: string; date: string }
 
+// Who recorded the settlement in the app - separate from who paid (from) and who received it (to).
+export function settlementAddedBy(row: Settlement, names: Map<string, string>) {
+  if (!row.createdByUserId) return ""
+  return `Added by ${names.get(row.createdByUserId) ?? "a former member"}`
+}
+
 export function SettlementsPage() {
   const { trip, participants } = useTrip(), client = useQueryClient()
   const search = useSearchParams()
@@ -126,6 +132,7 @@ export function SettlementsPage() {
               <div className="min-w-0">
                 <p className="text-sm font-extrabold">{names.get(row.fromUserId) ?? row.fromUser?.name ?? "Participant"} → {names.get(row.toUserId) ?? row.toUser?.name ?? "Participant"}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{row.date} · {row.method === "bank_transfer" ? "Bank transfer" : "Cash"}</p>
+                {settlementAddedBy(row, names) ? <p className="mt-0.5 text-xs text-muted-foreground">{settlementAddedBy(row, names)}</p> : null}
               </div>
               <div className="shrink-0 text-right">
                 <p className="text-sm font-extrabold tabular-nums">{formatMoney(row.amount, row.currency)}</p>
@@ -157,7 +164,7 @@ export function SettlementsPage() {
             <TableCell className="py-4 pl-5 text-[13px] whitespace-nowrap text-muted-foreground">{row.date}</TableCell>
             <TableCell className="py-4 text-sm">{names.get(row.fromUserId) ?? row.fromUser?.name ?? "Participant"}</TableCell>
             <TableCell className="py-4 text-sm">{names.get(row.toUserId) ?? row.toUser?.name ?? "Participant"}</TableCell>
-            <TableCell className="py-4 text-sm text-muted-foreground">{row.method === "bank_transfer" ? "Bank transfer" : "Cash"}</TableCell>
+            <TableCell className="py-4 text-sm text-muted-foreground">{row.method === "bank_transfer" ? "Bank transfer" : "Cash"}{settlementAddedBy(row, names) ? <div className="mt-0.5 text-xs">{settlementAddedBy(row, names)}</div> : null}</TableCell>
             <TableCell className="py-4"><Badge variant={row.status === "pending" ? "secondary" : row.status === "rejected" ? "destructive" : "outline"}>{row.status}</Badge></TableCell>
             <TableCell className="py-4 text-right text-sm font-bold tabular-nums">{formatMoney(row.amount, row.currency)}</TableCell>
             <TableCell className="py-4 pr-5"><div className="flex justify-end gap-2">

@@ -36,6 +36,8 @@ export type Expense = {
   source: "manual" | "receipt" | "assistant"
   // The AI assistant (e.g. "Claude") that created an assistant-sourced expense.
   createdVia?: string | null
+  // Who entered the expense in the app - not necessarily anyone who paid for it.
+  createdBy?: { id: string; name: string; email: string } | null
   note: string | null
   payers: Array<MoneyRow & { user?: { id: string; name: string; email: string } }>
   splits: Array<MoneyRow & { user?: { id: string; name: string; email: string } }>

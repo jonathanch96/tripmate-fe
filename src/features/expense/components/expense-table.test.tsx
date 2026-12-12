@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { ExpenseTable } from "@/features/expense/components/expense-table"
+import { ExpenseTable, expenseByline } from "@/features/expense/components/expense-table"
 import type { Expense } from "@/features/expense/types"
 import type { Participant, Trip } from "@/features/trip/types"
 
@@ -39,6 +39,19 @@ function Wrapper({ children }: { children: ReactNode }) {
 }
 
 const noop = () => {}
+
+describe("expenseByline", () => {
+  const names = new Map([["u1", "Jonathan"], ["u2", "Ben"]])
+  it("names the payer and, separately, who added it", () => {
+    expect(expenseByline(baseExpense({ createdBy: { id: "u2", name: "Ben", email: "b@example.com" } }), names)).toBe("Paid by Jonathan · Added by Ben")
+  })
+  it("mentions the assistant the creator used", () => {
+    expect(expenseByline(baseExpense({ createdBy: { id: "u1", name: "Jonathan", email: "j@example.com" }, createdVia: "Claude" }), names)).toBe("Paid by Jonathan · Added by Jonathan via Claude")
+  })
+  it("falls back to the payer line when the creator is unknown", () => {
+    expect(expenseByline(baseExpense({}), names)).toBe("Paid by Jonathan")
+  })
+})
 
 describe("ExpenseTable", () => {
   beforeEach(() => {

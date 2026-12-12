@@ -17,6 +17,14 @@ import type { Participant, Trip } from "@/features/trip/types"
 import { apiFetch } from "@/lib/api-client"
 import { qk } from "@/lib/query-keys"
 
+// "Paid by" says whose money it was; "Added by" says who typed it in. They're often different people.
+export function expenseByline(expense: Expense, names: Map<string, string>) {
+  const paidBy = expense.payers.map((payer) => names.get(payer.userId) ?? payer.user?.name ?? payer.userId.slice(0, 8)).join(", ")
+  const creator = expense.createdBy ? names.get(expense.createdBy.id) ?? expense.createdBy.name : null
+  const added = creator ? ` · Added by ${creator}${expense.createdVia ? ` via ${expense.createdVia}` : ""}` : expense.createdVia ? ` · via ${expense.createdVia}` : ""
+  return `Paid by ${paidBy}${added}`
+}
+
 const SPLIT_LABEL: Record<Expense["splitType"], string> = {
   equal: "Equal", manual: "Exact", item: "Itemized", percent: "Percent", shares: "Shares",
 }
@@ -65,7 +73,7 @@ export function ExpenseTable({ trip, expenses, categories, participants, pending
                 <span className="flex items-start justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-extrabold">{expense.description}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">Paid by {expense.payers.map((payer) => names.get(payer.userId) ?? payer.user?.name ?? payer.userId.slice(0, 8)).join(", ")}{expense.createdVia ? ` · via ${expense.createdVia}` : ""}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{expenseByline(expense, names)}</span>
                   </span>
                   <span className="shrink-0 text-right text-sm font-extrabold tabular-nums">
                     {formatMoney(expense.amount, expense.currency)}
@@ -111,7 +119,7 @@ export function ExpenseTable({ trip, expenses, categories, participants, pending
             <TableCell className="py-4 pl-5 text-[13px] whitespace-nowrap text-muted-foreground">{expense.expenseDate}</TableCell>
             <TableCell className="py-4">
               <div className="text-sm font-semibold">{expense.description}</div>
-              <div className="mt-0.5 text-xs text-muted-foreground">Paid by {expense.payers.map((payer) => names.get(payer.userId) ?? payer.user?.name ?? payer.userId.slice(0, 8)).join(", ")}{expense.createdVia ? ` · via ${expense.createdVia}` : ""}</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">{expenseByline(expense, names)}</div>
             </TableCell>
             <TableCell className="py-4">{categoryName ? <span className={cn("inline-flex items-center rounded-md border px-2.5 py-1 text-[11px] font-bold", categoryColorFor(categoryName))}>{categoryName}</span> : <span className="text-xs text-muted-foreground">—</span>}</TableCell>
             <TableCell className="py-4 text-[13px] text-muted-foreground">{SPLIT_LABEL[expense.splitType]}</TableCell>
