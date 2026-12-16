@@ -111,6 +111,16 @@ export function SplitEditor({ amount, currency, type, selected, manual, particip
         <legend className="text-sm font-semibold">How is it split?</legend>
         <span className={cn("text-xs font-semibold", remainingColor)}>{remainingLabel}</span>
       </div>
+      {type === "equal" ? (
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" size="sm" disabled={selected.length === participants.length} onClick={() => onSelected(participants.map((participant) => participant.userId))}>
+            Select all
+          </Button>
+          <Button type="button" variant="outline" size="sm" disabled={!selected.length} onClick={() => onSelected([])}>
+            Deselect all
+          </Button>
+        </div>
+      ) : null}
       <div className="space-y-1 rounded-lg border px-3">
         {type === "equal" ? participants.map((participant) => {
           const checked = selected.includes(participant.userId)
